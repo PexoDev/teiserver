@@ -304,7 +304,7 @@ defmodule Teiserver.CacheUser do
         {:error, "Muted"}
 
       true ->
-        case valid_name?(new_name, admin_action) do
+        case valid_name?(new_name, admin_action, user.name) do
           :ok ->
             do_rename_user(userid, new_name)
             :success
@@ -315,8 +315,8 @@ defmodule Teiserver.CacheUser do
     end
   end
 
-  @spec valid_name?(String.t(), boolean()) :: :ok | {:error, reason :: String.t()}
-  def valid_name?(name, admin_action) do
+  @spec valid_name?(String.t(), boolean(), String.t() | nil) :: :ok | {:error, reason :: String.t()}
+  def valid_name?(name, admin_action, current_name \\ nil) do
     max_username_length = Config.get_site_config_cache("teiserver.Username max length")
 
     cond do
@@ -342,7 +342,13 @@ defmodule Teiserver.CacheUser do
 
         case users do
           [] -> :ok
-          _users -> {:error, "Username already taken"}
+          _users ->
+            # Allow a case-only rename of the user's own current name
+            if current_name != nil and String.downcase(name) == String.downcase(current_name) do
+              :ok
+            else
+              {:error, "Username already taken"}
+            end
         end
     end
   end

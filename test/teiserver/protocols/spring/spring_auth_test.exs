@@ -529,6 +529,16 @@ CLIENTS test_room #{user.name}\n"
     _send_raw(socket, "EXIT\n")
   end
 
+  test "RENAMEACCOUNT case-only rename", %{socket: socket, user: user} do
+    old_name = user.name
+    _recv_raw(socket)
+
+    upper_name = String.upcase(old_name)
+    _send_raw(socket, "RENAMEACCOUNT #{upper_name}\n")
+    reply = _recv_raw(socket)
+    assert reply != "SERVERMSG Username already taken\n"
+  end
+
   test "CHANGEEMAIL", %{socket: socket, user: user} do
     # Make the request
     _send_raw(socket, "CHANGEEMAILREQUEST new_email@email.com\n")
